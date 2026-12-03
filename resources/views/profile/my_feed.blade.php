@@ -46,11 +46,11 @@
 
 	<div class="page-part" id="thanotes">
 		<!-- <div data-role=""></div> -->
+		<div data-role="notes_overview"></div>
 		<div class="collapse" data-role="filters_collapse">
 			<div data-role="filters_container" class="w3-center spacy-sm"></div
 			>
 		</div>
-		<div data-role="notes_overview"></div>
 		<div data-role="notes_display"></div>
 	</div>
 </div>
