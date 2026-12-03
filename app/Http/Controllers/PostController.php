@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Posts;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class PostController extends Controller {
@@ -473,7 +474,7 @@ class PostController extends Controller {
 			}
 
 			$records = $records
-				->with('creator')
+				->with(['creator' => fn($q) => $q->withCount('mynotes')])
 				->orderBy($sortBy, $sortDirection)
 				->paginate($perPage);
 

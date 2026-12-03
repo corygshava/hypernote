@@ -67,6 +67,7 @@
 					paginationId: '#pagination',		// ID of pagination container
 					ui_searchinput: '#quickSearch',		// ID of search input
 					ui_overview: '#data_overview',
+					ui_sortContainer: undefined,
 					emptyStateId: '#emptyState',		// ID of empty state container
 
 					// Table configuration
@@ -282,8 +283,14 @@
 						gensearch = _search == undefined;
 					}
 
-					let outht = mekDiv(mekBold('the Notes','h4'),'spacy-sm');
+					let outht = mekDiv(mekBold(config.entity_name,'h4'),'spacy-sm');
 					let refreshbtn = mekButton({caption: " ",btype: 'trans',icon: "fas fa-sync-alt",_props: `onclick="refreshData_2('${this.serial}')"`});
+					let filtersbtn = config.ui_sortContainer != undefined ? mekButton({
+							caption: " ",
+							btype: 'trans',
+							icon: "fas fa-filter",
+							_props: `data-toggle="collapse" data-target='${config.ui_sortContainer}'`
+						}) : '';
 					let m_class = 'flowline overflow gap-sm spread';
 
 					if(gensearch){
@@ -293,7 +300,7 @@
 								<input type="text" placeholder="search ${config.entity_name} ..." id="${mid}">
 								<button><i class="fas fa-search"></i></button>
 							</div>
-							${mekDiv(refreshbtn)}
+							${mekDiv(refreshbtn + filtersbtn,'_')}
 						`,'flowline gap-tn');
 
 						this.config.ui_searchinput = `#${mid}`;
@@ -709,11 +716,20 @@
 		item.applyFilter(w,wot);
 	}
 	function refreshData_2(serial){
-		let item = getInstance(serial);
-		if(item == undefined){return;}
+		if(serial != '*'){
+			let item = getInstance(serial);
+			if(item == undefined){return;}
 
-		// LaravelDataTable.refresh();
-		item.refresh();
+			// LaravelDataTable.refresh();
+			item.refresh();
+		} else {
+			let t = classes.get('DataDis');
+			let fam = t.family;
+
+			fam.forEach(f => {
+				refreshData_2(f.serial);
+			})
+		}
 	}
 
 	function killfilters_2(serial) {

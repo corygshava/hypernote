@@ -122,6 +122,16 @@
 		}, 2000);
 	}
 
+	function genprofileimg(user) {
+		let cur_user = user;
+		let u_initials = user.name.split(" ").map(t => {return t.split("")[0];}).join("");
+		let u_img = user.profile_image == undefined ?
+				`https://ui-avatars.com/api/?name=${u_initials.split('').join('+')}&color=FFFFFF&background=${getRandomColor(false,true).toUpperCase().substr(1)}`
+		 : (cur_user.profile_processed ? cur_user.profile_image : `./media/profiles/${cur_user.profile_image}`);
+
+		return u_img;
+	}
+
 	// note card ops
 		window['note_click'] = (e,el) => {
 			console.log(e);
@@ -137,8 +147,9 @@
 			alert_info('showing note');
 			openNoteModal(last_fetched_notes[Number(el.dataset.myid)]);
 		}
-		window['render_note'] = (dta) => {
+		window['render_note'] = (dta,showtyp = 'public') => {
 			alert_info('rendering data');
+
 			let config = d_config;
 			let f_notes = dta.data;
 			let display_ui = document.querySelector(config.ui_display);
@@ -204,28 +215,55 @@
 				b_text = d.body.length > 100 ? d.body.substr(0,100) + '...' : d.body;
 
 				let mystate = privacy_state_atlas[d.privacy_state];
-
-				t_ht = `
-					<div class="social-card slide-up" style="${mekstagger(100,n)}" onclick="note_click(event,this)" data-myid="${n}">
-						<div class="card-actions w3-display-topright w3-hide_">
-							<button class="mybtn sm outline w3-hide" onclick="edit_note(${n})">follow</button>
-							<div class="dropdown w3-hide_">
-								<div class="mybtn trans flowline gap-tn centerline" data-role="user-card" data-toggle="dropdown">
-									<i class="fa fa-ellipsis-v"></i>
-								</div>
-								<div class="dropdown-menu dropdown-menu-right border panelbg2 modetxt themeround slide-down nopadding custom_drop sm mt-3" style="min-width: 180px;z-index:2">
-									<div class="options">
-										<a class="dropdown-item" onclick="edit_note(${n})">Edit note</a>
-										<a class="dropdown-item" onclick="set_privacy(${n})">Change privacy</a>
-										<a class="dropdown-item w3-hide" data-subrole="view_profile">View Profile</a>
-										<a class="dropdown-item w3-hide" data-subrole="follow_user">Follow</a>
-									</div>
+				let creator = d.creator;
+				let headers = {
+					'mine' : `<b class="privacy_state_btn t_${d.privacy_state}">${mekIcon(iconAtlas[mystate])} ${mystate}</b>`,
+					'public' : creator == undefined ? '' : `
+						<div class="user-info-card">
+							<img src="${genprofileimg(creator)}" alt="${creator}" class="u-avatar" loading="lazy">
+							<div class="u-details">
+								<h4>${creator.name} <i class="fas fa-check-circle verified-badge w3-hide"></i></h4>
+								<div class="user-stats">
+									<span>${creator.mynotes_count}</span> ${plural('note',creator.mynotes_count)}
 								</div>
 							</div>
 						</div>
+						`,
+				};
+				let myheader = headers[showtyp];
+				let optionsht = showtyp == 'mine' ? `
+					<a class="dropdown-item" onclick="edit_note(${n})">Edit note</a>
+					<a class="dropdown-item" onclick="set_privacy(${n})">Change privacy</a>
+					<a class="dropdown-item w3-hide" data-subrole="view_profile">View Profile</a>
+					<a class="dropdown-item w3-hide" data-subrole="follow_user">Follow</a>
+				` : `
+					<button class="mybtn w3-hide sm btn-follow" onclick="toggleFollow(this)">Follow</button>
+				`;
+				let actsht = showtyp == 'mine' ? `
+					<div class="dropdown w3-hide">
+						<div class="mybtn trans flowline gap-tn centerline" data-role="user-card" data-toggle="dropdown">
+							<i class="fa fa-ellipsis-v"></i>
+						</div>
+						<div class="dropdown-menu dropdown-menu-right border panelbg2 modetxt themeround slide-down nopadding custom_drop sm mt-3" style="min-width: 180px;z-index:2">
+							<div class="options">
+								${optionsht}
+							</div>
+						</div>
+					</div>
+				` : `
+					<div class="spacy-sm">
+						${optionsht}
+					</div>
+				`;
+
+				t_ht = `
+					<div class="social-card slide-up" style="${mekstagger(100,n)}" onclick="note_click(event,this)" data-myid="${n}">
+						<div class="card-actions w3-display-topright w3-hide_ border-bottom_">
+							${actsht}
+						</div>
 
 						<div class="my-card-header border-bottom_ pb-2">
-							<b class="privacy_state_btn t_${d.privacy_state}">${mekIcon(iconAtlas[mystate])} ${mystate}</b>
+							${myheader}
 						</div>
 
 						<div class="note-content-area">

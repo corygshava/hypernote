@@ -5,6 +5,8 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -23,6 +25,12 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+
+		'profile_image',
+		'profile_processed',
+		'last_login_at',
+		'followers_count',
+		'notes_count',
     ];
 
     /**
@@ -40,11 +48,16 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
-    protected function casts(): array
-    {
+    protected function casts(): array {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+			'last_login_at' => 'datetime',
+			'profile_processed' => 'boolean',
         ];
     }
+
+	public function mynotes() : HasMany {
+		return $this->hasMany(Posts::class, 'user_id');
+	}
 }
