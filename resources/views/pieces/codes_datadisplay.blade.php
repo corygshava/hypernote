@@ -109,11 +109,15 @@
 					this.config = {};
 
 					let config = {...this.defaultConfig,...my_config};
+
+					// console.log("config for datadis",config);
 					this.perPage = Math.min(config.perPage, 300);
 					this.sortDirection = config.sortDirection;
-					this.name = config.name == null ? mekRandomString(3) : '--';
+					this.name = config.name == null ? mekRandomString(3) : config.name;
 					this.serial = mekRandomString(4);
 					this.born_at = new Date();
+
+					// return;
 
 					// some config pre processing
 						let default_filters = [

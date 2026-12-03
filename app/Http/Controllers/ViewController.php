@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 class ViewController extends Controller{
     public $viewmap = [
         'my_notes' => 'profile.my_notes',
+        'my_feed' => 'profile.my_feed',
     ];
 
     function welcome(Request $req) {

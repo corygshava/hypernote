@@ -270,57 +270,58 @@
 
 	/* Note Content */
 
-
 	/* Card Footer */
 </style>
 
-<div class="page-header">
-	<span class="h4">your notes</span>
-	<p>here are your notes</p>
-</div>
-
-<div class="page-part" id="notes_container">
-	<div data-role="notes_stats" class="w3-center stats-holder w3-display-container">
-		<div class="stat-card-modern" style="opacity: 0;">
-			<div class="stat-icon-modern primary">
-				<i class="fas fa-chart-line"></i>
-			</div>
-			<div class="stat-info-modern">
-				<h3>0</h3>
-				<p>All Notes</p>
-			</div>
-		</div>
-
-		<div class="w3-display-middle">
-			<div>loading stats</div>
-			<div class="loader_2"></div>
-		</div>
+<div>
+	<div class="page-header">
+		<span class="h4">your notes</span>
+		<p>here are your notes</p>
 	</div>
 
-	<div class="collapser spacy-tn themeround border-bottom onshow_border">
-		<div class="spacy-sm m_pointer topper">
-			<span class="text-decoration-none flowline spread centerline" href="#sampleInfo" data-toggle="collapse" data-target='[data-role="sort_options"]'>
-				<span class="text-uppercase font-weight-bold">Filter options</span>
-				<div class="flowline gap-sm">
-					<div class="flow centroid">
-						<i class="fa fa-chevron-down myicon"></i>
-					</div>
+	<div class="page-part" id="notes_container">
+		<div data-role="notes_stats" class="w3-center stats-holder w3-display-container">
+			<div class="stat-card-modern" style="opacity: 0;">
+				<div class="stat-icon-modern primary">
+					<i class="fas fa-chart-line"></i>
 				</div>
-			</span>
-		</div>
-		<div class="collapse" data-role="sort_options">
-			<div data-role="filters_container" class="w3-center"></div>
-			<div data-role="sorter_container" class="w3-center">
+				<div class="stat-info-modern">
+					<h3>0</h3>
+					<p>All Notes</p>
+				</div>
+			</div>
+
+			<div class="w3-display-middle">
+				<div>loading stats</div>
 				<div class="loader_2"></div>
 			</div>
-			<!-- <div data-role="stats_ui"></div> -->
 		</div>
-	</div>
 
-	<div class="w3-display-container py-2">
-		<div data-role="notes_overview"></div>
-		<div data-role="notes_display" style="margin-bottom: 64px;"></div>
-		<div data-role="loader_ui"></div>
+		<div class="collapser spacy-tn themeround border-bottom onshow_border">
+			<div class="spacy-sm m_pointer topper">
+				<span class="text-decoration-none flowline spread centerline" href="#sampleInfo" data-toggle="collapse" data-target='[data-role="sort_options"]'>
+					<span class="text-uppercase font-weight-bold">Filter options</span>
+					<div class="flowline gap-sm">
+						<div class="flow centroid">
+							<i class="fa fa-chevron-down myicon"></i>
+						</div>
+					</div>
+				</span>
+			</div>
+			<div class="collapse" data-role="sort_options">
+				<div data-role="filters_container" class="w3-center"></div>
+				<div data-role="sorter_container" class="w3-center">
+					<div class="loader_2"></div>
+				</div>
+				<!-- <div data-role="stats_ui"></div> -->
+			</div>
+		</div>
+
+		<div class="w3-display-container py-2">
+			<div data-role="notes_overview"></div>
+			<div data-role="notes_display" style="margin-bottom: 64px;"></div>
+			<div data-role="loader_ui"></div>
+		</div>
 	</div>
 </div>
 
@@ -339,8 +340,9 @@
 	window['loadMyNotes'] = () => {
 		// notes_container.querySelector('[data-role="notes_display"]').innerHTML = mekStandin(mekDiv(`loading your notes<div class="loader_2"></div>`,'flow center overflow gap-md'));
 
-		let d_config = {
-			entity_name: 'notes',
+		d_config = {
+			name: 'user notes',
+			entity_name: 'user notes',
 			apiEndpoint: './data/my_notes',
 			statsEndpoint: './data/stats/my_notes',
 
@@ -391,144 +393,7 @@
 			itemRenderer: (data) => {render_note(data)},
 		};
 
-		window['render_note'] = (dta) => {
-			alert_info('rendering data');
-			let config = d_config;
-			let f_notes = dta.data;
-			let display_ui = document.querySelector(config.ui_display);
-			let overview_ui = document.querySelector(config.ui_overview);
-
-			last_fetched_notes = f_notes;
-
-			if(dta.data.length == 0){
-				display_ui.innerHTML = ui_load_instance.gen_empty_ui();
-				return;
-			}
-
-			let outht = '';
-			// overview_ui.innerHTML = mekDiv(mekBold('the Notes','h4'),'spacy-sm');
-
-			f_notes.forEach((d,n) => {
-				let t_ht;
-				/*
-				t_ht = `
-					<div class="social-card">
-						<div class="card-user-header">
-							<div class="user-info-group">
-								<img src="https://i.pravatar.cc/150?u=sarah" alt="Sarah Jenkins" class="user-avatar">
-								<div class="user-details">
-									<h4>Sarah Jenkins <i class="fas fa-check-circle verified-badge"></i></h4>
-									<div class="user-stats">
-										<span>142</span> notes • @sarahj_dev
-									</div>
-								</div>
-							</div>
-							<div class="card-actions">
-								<button class="btn-sm btn-view-profile">View Profile</button>
-								<button class="btn-sm btn-follow" onclick="toggleFollow(this)">Follow</button>
-							</div>
-						</div>
-
-						<div class="note-content-area">
-							<span class="note-category">Design Systems</span>
-							<h3 class="note-heading">The Psychology of Dark Mode</h3>
-							<p class="note-body">Dark mode isn't just about saving battery life. It's about reducing eye strain in low-light environments and creating a sense of depth. When designing for dark interfaces, remember that pure black (#000000) can cause smearing on OLED screens. Aim for dark grays like #121212.</p>
-						</div>
-
-						<div class="card-footer">
-							<div class="timestamp">
-								<i class="far fa-clock"></i> 2 hours ago
-							</div>
-							<div class="interaction-stats">
-								<div class="stat-item" onclick="toggleLike(this)">
-									<i class="far fa-heart"></i> <span>245</span>
-								</div>
-								<div class="stat-item">
-									<i class="far fa-comment"></i> <span>12</span>
-								</div>
-								<div class="stat-item">
-									<i class="fas fa-share-nodes"></i>
-								</div>
-							</div>
-						</div>
-					</div>
-				`;
-				*/
-
-				b_text = d.body.length > 100 ? d.body.substr(0,100) + '...' : d.body;
-
-				let mystate = privacy_state_atlas[d.privacy_state];
-
-				t_ht = `
-					<div class="social-card slide-up" style="${mekstagger(100,n)}" onclick="note_click(event,this)" data-myid="${n}">
-						<div class="card-actions w3-display-topright w3-hide_">
-							<button class="mybtn sm outline w3-hide" onclick="edit_note(${n})">follow</button>
-							<div class="dropdown w3-hide_">
-								<div class="mybtn trans flowline gap-tn centerline" data-role="user-card" data-toggle="dropdown">
-									<i class="fa fa-ellipsis-v"></i>
-								</div>
-								<div class="dropdown-menu dropdown-menu-right border panelbg2 modetxt themeround slide-down nopadding custom_drop sm mt-3" style="min-width: 180px;z-index:2">
-									<div class="options">
-										<a class="dropdown-item" onclick="edit_note(${n})">Edit note</a>
-										<a class="dropdown-item" onclick="set_privacy(${n})">Change privacy</a>
-										<a class="dropdown-item w3-hide" data-subrole="view_profile">View Profile</a>
-										<a class="dropdown-item w3-hide" data-subrole="follow_user">Follow</a>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<div class="my-card-header border-bottom_ pb-2">
-							<b class="privacy_state_btn t_${d.privacy_state}">${mekIcon(iconAtlas[mystate])} ${mystate}</b>
-						</div>
-
-						<div class="note-content-area">
-							<span class="note-category w3-hide">${d.title}</span>
-							<h3 class="note-heading">${d.title}</h3>
-							<p class="note-body">${b_text}</p>
-						</div>
-
-						<div class="my-card-footer">
-							<div class="timestamp">
-								<i class="far fa-clock"></i> ${formatDate0(d.created_at)}
-							</div>
-							<div class="interaction-stats">
-								<div class="stat-item" onclick="toggleLike(this)">
-									<i class="far fa-heart"></i> <span>${d.likes_count}</span>
-								</div>
-								<div class="stat-item">
-									<i class="far fa-comment"></i> <span>${d.comments_count}</span>
-								</div>
-								<div class="stat-item">
-									<i class="fas fa-share"></i>
-								</div>
-							</div>
-						</div>
-					</div>
-				`;
-
-				outht += t_ht;
-			});
-
-			display_ui.innerHTML = outht;
-		}
-
 		let t = classes.get('DataDis');
 		ui_load_instance = new t(d_config);
-	}
-
-	window['note_click'] = (e,el) => {
-		console.log(e);
-		window['last_note_click_event'] = e;
-
-		if(last_note_click_event.target.closest('.card-actions') != undefined){
-			return;
-		}
-		if(last_note_click_event.target.closest('.interaction-stats') != undefined){
-			return;
-		}
-
-		alert_info('showing note');
-		openNoteModal(last_fetched_notes[Number(el.dataset.myid)]);
 	}
 </script>

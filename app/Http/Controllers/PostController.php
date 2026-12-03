@@ -394,4 +394,106 @@ class PostController extends Controller {
 
 		return response()->json($res);
 	}
+
+	public function get_public_notes(Request $req){
+		$res = $this->dftres;
+		$alldata = $req->all();
+		$msg = "didnt even get to start";
+		$out = null;
+
+		/*
+		$passed = $req->validate([
+			'condition' => ['required']
+		]);
+		// */
+
+		// utils
+			$update_runlog = function($wot) use (&$res){
+				$res['runlog'][] = $wot;
+			};
+			$update_msg = function($wot,$logit = true) use (&$msg,&$update_runlog){
+				$msg = $wot;
+				if($logit){
+					$update_runlog($wot);
+				}
+			};
+			$_msg = function($w,$l = true) use (&$update_msg){
+				$update_msg($w,$l);
+			};
+			$_rlg = function($w) use (&$update_runlog){
+				$update_runlog($w);
+			};
+
+		// ops begin
+		if($this->ili() || true){
+			$res['success'] = true;
+			$msg = "retreiving your notes";
+            $user = $this->cur_user();
+
+			$perPage = $req->input('per_page', 15);
+			$search = $req->input('search',null);
+			$sortBy = $req->input('sort_by', 'updated_at');
+			$sortDirection = $req->input('sort_direction', 'desc');
+
+			// filters
+			// $status = $req->input('status',null);
+			$status = 1;
+			$t_range = $req->input('timerange',null);
+			$sortBy = $sortBy == null || $sortBy == '' ? 'updated_at' : $sortBy;
+
+			$_rlg([
+				"perPage" => $perPage,
+				"search" => $search,
+				"sortBy" => $sortBy,
+				"sortDirection" => $sortDirection,
+				"status" => $status,
+			]);
+
+			$records = Posts::query()
+                ->where('id','<>',null)
+			;
+
+			if($search){
+				$records = $records
+					->where('title', 'like', "%{$search}%")
+					->orWhere('body', 'like', "%{$search}%")
+				;
+
+				$_rlg("added search filter");
+			}
+
+			// filter for status
+			if($status !== null){
+				$records = $records->where('privacy_state',$status);
+				$_rlg("added status filter -> $status");
+			}
+
+			if($t_range){
+				$records = $records->timeRange($t_range);
+			}
+
+			$records = $records
+				->orderBy($sortBy, $sortDirection)
+				->paginate($perPage);
+
+			/*
+			for($i = 0;$i < count($users);$i++){
+				$users[$i]->role_name = $users[$i]->myRoles?->role_name;
+				$users[$i]->role_permissions = $users[$i]->myRoles?->role_permissions;
+			}
+			*/
+
+			$res['result'] = true;
+			$res['sendme'] = $records;
+			$res['message'] = $msg;
+		}
+
+		if(!self::$showlogs){
+			if(array_key_exists('runlog',$res)){
+				unset($res['runlog']);
+			}
+		}
+
+		return response()->json($res);
+	}
 }

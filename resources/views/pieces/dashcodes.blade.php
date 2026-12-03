@@ -42,10 +42,12 @@
 	const crumbDepth = 4;
 
 	routeAtlas = {
+		// UIs
 		profile : './ui/profile',
 		my_notes : './ui/my_notes',
 		my_feed : './ui/my_feed',
 		my_following : './ui/my_following',
+		anonynotes: './ui/my_anonynotes',
 
 		// data getters
 		get_my_notes: './data/my_notes',
@@ -62,12 +64,16 @@
 		my_notes : 'Your notes',
 		my_feed : 'Your feed',
 		my_following : 'recent posts',
+		anonynotes: 'anonymous notes',
 	};
 	iconAtlas = {
 		profile: 'fas fa-user',
 		my_notes: 'fas fa-pen-fancy',
 		my_feed: 'fas fa-heart',
 		my_following: 'fas fa-users',
+
+		public_notes: 'fas fa-globe',
+		anonymous: 'fa fa-user-secret',
 
 		// post types
 		public: 'fas fa-globe',
