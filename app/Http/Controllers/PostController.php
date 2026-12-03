@@ -473,15 +473,9 @@ class PostController extends Controller {
 			}
 
 			$records = $records
+				->with('creator')
 				->orderBy($sortBy, $sortDirection)
 				->paginate($perPage);
-
-			/*
-			for($i = 0;$i < count($users);$i++){
-				$users[$i]->role_name = $users[$i]->myRoles?->role_name;
-				$users[$i]->role_permissions = $users[$i]->myRoles?->role_permissions;
-			}
-			*/
 
 			$res['result'] = true;
 			$res['sendme'] = $records;

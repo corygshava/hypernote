@@ -44,4 +44,8 @@ class Posts extends Model {
     public function myUser() : BelongsTo {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+	public function creator(): BelongsTo {
+		return $this->myUser();
+	}
 }
