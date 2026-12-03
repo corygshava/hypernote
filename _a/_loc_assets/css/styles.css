@@ -422,7 +422,6 @@ li{list-style-type: number;}
 		border: 1px solid var(--clr-border);
 		background: var(--clr-panelbg2);
 	}
-
 	.social-card .card-actions {
 		display: flex;
 		gap: 0.5rem;
@@ -519,6 +518,43 @@ li{list-style-type: number;}
 	}
 	.stat-item:hover { color: var(--themecolor); }
 	.stat-item.liked { color: var(--seccolor); }
+
+
+	/* User Header Section */
+		.user-info-card {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		.user-info-card .u-avatar {
+			--sz: 37px;
+			width: var(--sz);
+			height: var(--sz);
+			border-radius: 50%;
+			object-fit: cover;
+			/*border: 2px solid var(--themecolor);*/
+		}
+		.user-info-card .u-details{
+			/*display: flex;*/
+			align-items: flex-start;
+			flex-direction: column;
+			height: 100%;
+		}
+		.user-info-card .u-details h4 {
+			font-size: 0.9rem;
+			font-weight: 700;
+			/*color: var(--themecolor);*/
+			margin-bottom: 0.12rem;
+		}
+		.user-info-card .u-details .verified-badge {
+			color: var(--themecolor);
+			font-size: 0.75rem;
+		}
+		.user-info-card .u-details .user-stats {
+			font-size: 0.75rem;
+			color: var(--text-muted);
+		}
 
 /* custom dropdown */
 	.custom_drop.sm {
