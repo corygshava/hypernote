@@ -157,7 +157,7 @@
 				window[fetch_bypass](routeAtlas['api_login'], dta, 'POST').then(d => {
 					responseHandler(d, step3, d);
 				}).catch(err => {
-					alert_danger(err.message());
+					alert_danger(err.message);
 					alert_info('retrying...');
 
 					setTimeout(() => {
@@ -192,7 +192,7 @@
 						log_me_out();
 					}
 				}).catch(err => {
-					alert_danger(err.message());
+					alert_danger(err.message);
 					alert_info('retrying...');
 
 					setTimeout(() => {

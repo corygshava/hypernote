@@ -1,5 +1,6 @@
 @props([
-    'pagename' => ''
+    'pagename' => '',
+	'inlog' => true,
 ])
 
 <?php

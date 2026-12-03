@@ -1,5 +1,5 @@
 <!--
-@auth
+{{-- @auth --}}
 -->
 		<nav class="topnav" data-scroller data-scrollstart="0%" data-scrollend="10%" data-classdata="w3-animate-opacity, scrolled">
 			<div class="navitems">
@@ -53,5 +53,5 @@
 			</div>
 		</nav>
 <!--
-@endauth
+{{-- @endauth --}}
 -->

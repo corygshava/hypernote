@@ -1,6 +1,6 @@
 <x-uikit.topnav_minimal/>
 
-<x-layouts.mainlayout pagename="Start session">
+<x-layouts.mainlayout pagename="Start session" :inlog="false">
 	<div class="flowline gap-sm spacy-tn" style="position: fixed;bottom: 0;left: 0;z-index: 3;">
 		<button class="btn circle_btn altmodetxt bg-dark" data-myclass="btn circle_btn" data-runme="toggle_ui_mode" id="mode_indicator"><i class="fa fa-moon"></i></button>
 	</div>

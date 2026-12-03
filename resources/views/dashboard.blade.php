@@ -26,19 +26,10 @@
 			</div>
 		</div>
 
-		<div class="thecontrols flow gap-tn right spacy-sm slide-l" data-role="applet_controls" data-visibledata="1,0,0">
-			<!-- <button class="btn circle_btn lg" data-myclass="btn circle_btn" data-runme="toggle_ui_mode" data-role="mode_indicator"><i class="fa fa-plus"></i></button> -->
-			<button class="btn circle_btn lg themegrad" data-runme="add_timer"><i class="fa fa-plus"></i></button>
-			<!-- <button class="btn circle_btn" data-runme="clear_timers"><i class="fa fa-trash"></i></button> -->
-		</div>
-
 	<?php
 		// require_once __DIR__.'/pieces/_commons.php';
 		// require_once __DIR__.'/pieces/_dashcodes.php';
 	?>
-
-    {{-- @include('pieces.commons') --}}
-    {{-- @include('pieces.dashcodes') --}}
 
 	<script>
 		callOnLoad.push({act: setup_uimode});
