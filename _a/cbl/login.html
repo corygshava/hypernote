@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>CoryG boilerplate</title>
+
+	<link rel="stylesheet" type="text/css" href="_assets/css/w3.css">
+	<link rel="stylesheet" type="text/css" href="_assets/css/fonts.css">
+	<link rel="stylesheet" type="text/css" href="_assets/css/fa-all.css">
+	<link rel="stylesheet" type="text/css" href="_assets/css/coryG_base.css">
+	<link rel="stylesheet" type="text/css" href="_assets/css/mediaoptima.css">
+	<link rel="stylesheet" type="text/css" href="_assets/css/coryG_UIOps.css">
+	<link rel="stylesheet" type="text/css" href="_assets/css/styles.css">
+
+	<script src="_assets/js/SuperScript.js"></script>
+	<script src="_assets/js/toappend.js"></script>
+	<script src="_assets/js/customalerter.js"></script>
+	<script src="_assets/js/coryG_UIOps.js"></script>
+	<script src="_assets/js/app.js"></script>
+</head>
+<body>
+    <section class="section container" id="contact">
+		<div class="w3-center">
+			<span class="h2">Leave a <b>message</b></span>
+			<p>Whether it’s an <b>Inquiry</b> or <b>feedback</b>, we’d love to hear from you. Fill out the form and we’ll respond in due time.</p>
+		</div>
+		<div class="grid-50-50 gap-sm">
+			<div class="flow left">
+				<form action="submit.php" method="POST" class="flow left contact-form gap-md">
+					<input type="text" name="name" placeholder="Your Name" required>
+					<input type="email" name="email" placeholder="Your Email" required>
+					<textarea name="message" placeholder="Your Message" rows="5" required></textarea>
+					<div class="flowline right">
+						<button class="btn primary" type="submit">Send Message <i class="fa fa-paper-plane"></i></button>
+					</div>
+				</form>
+			</div>
+			<div class="flow centroid">
+				<img loading="lazy" src="_assets/img/demos/demoimg1.jpg" alt="Contact Us" class="themeround" style="aspect-ratio: auto;">
+			</div>
+		</div>
+	</section>
+</body>
+</html>

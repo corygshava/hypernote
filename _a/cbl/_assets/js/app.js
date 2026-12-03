@@ -618,6 +618,52 @@ var confirm_toggler = undefined;
 		let del = count * delay;
 		return `animation-delay: ${del}ms;animation-fill-mode: forwards;opacity: 0;`;
 	}
+
+	function mekTag(tag='div',w='',classes='',props='') {
+		// makes tags
+
+		// simple setup
+		// return `<${tag} class="${classes}" ${props}>${w}</${tag}>`;
+
+		// advanced setup
+		// no innerhtml
+		const voidTags = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
+		// use a source, and not innerhtml
+		const srcTags = ['img', 'video', 'audio', 'source', 'iframe', 'embed', 'script'];
+		let finprops = `class="${classes}" ${props}`;
+
+		if(srcTags.includes(tag)){
+			finprops += ` src="${w}"`;
+		}
+
+		if(voidTags.includes(tag)){
+			return `<${tag} ${finprops}/>`;
+		} else {
+			return `<${tag} ${finprops}>${w}</${tag}>`;
+		}
+	}
+
+	function mekHeading(content = 'heading',type = 'h2',props=""){
+		// return `<span class="${type || 'h2'}">${content || 'heading'}</span>`;
+		return mekSpan(content,type,props);
+	}
+	function mekSpan(w, classes='',props='') {
+		return mekTag('span',w,classes,props);
+	}
+	function mekStrong(w, classes='',props='') {
+		return mekTag('Strong',w,classes,props);
+	}
+	function mekBold(w, classes='',props='') {
+		return mekStrong(w,classes,props);
+	}
+	function mekIcon(iconcode = "fas fa-question",classes="",props=""){
+		// return `<i class="${iconcode} ${classes}" ${props}></i>`;
+		return mekTag('i','',`${iconcode} ${classes}`,props);
+	}
+	function mekDiv(contents = "",classes="",props=""){
+		return mekTag('div',contents,classes,props);
+	}
+
 	function mekdisplay(what,startclasses = '',template='[val]') {
 		let out = '';
 		let trydate = new Date(what);
@@ -657,7 +703,6 @@ var confirm_toggler = undefined;
 
 		return out;
 	}
-
 	function mekError(hed= 'Error',demo='an error happened',serious = false){
 		let sertxt = serious ? `<button class="mybtn primary sm" onclick="window.location.reload()">reload page</button>` : '';
 
@@ -760,18 +805,6 @@ var confirm_toggler = undefined;
 			</div>
 		`;
 	}
-	function mekHeading(content,type){
-		return `<span class="${type || 'h2'}">${content || 'heading'}</span>`;
-	}
-	function mekSpan(w, classes='',props='') {
-		return `<span class="${classes}" ${props}>${w}</span>`;
-	}
-	function mekStrong(w, classes='',props='') {
-		return `<strong class="${classes}" ${props}>${w}</strong>`;
-	}
-	function mekBold(w, classes='',props='') {
-		return mekStrong(w,classes,props);
-	}
 
 	function mekButton(pr = {caption: "",type: "button",icon:"",_props: "",_class:"",btype: "primary",act: undefined}) {
 		pr = {caption: "",type: "button",icon:"",_props: "",_class:"",btype: "x",act: undefined,...pr};
@@ -784,6 +817,7 @@ var confirm_toggler = undefined;
 		let _class = '';
 		let mytype = pr.btype || "x";
 		let act = pr.act || undefined;
+		let preicon = pr.pre_icon || false;
 
 		if(mytype != undefined){
 			_class += `mybtn ${mytype}`;
@@ -794,6 +828,7 @@ var confirm_toggler = undefined;
 		}
 
 		let mfun_code = undefined;
+		let conht = ``;
 		_class = `${og_class} ${_class}`;
 
 		if(typeof act == "function"){
@@ -811,7 +846,20 @@ var confirm_toggler = undefined;
 			}, 200);
 		}
 
-		return `<button type="${type}" class="${_class}" ${_props}>${caption} <i class="fa ${icon}"></i></button>`
+		if(icon !== ""){
+			let iconht = `<i class="fa ${icon}"></i>`;
+			let tmpar = [iconht, caption];
+
+			if(preicon){
+				tmpar.reverse();
+			}
+
+			conht = tmpar.join(" ");
+		} else {
+			conht = caption;
+		}
+
+		return `<button type="${type}" class="${_class}" ${_props}>${conht}</button>`
 	}
 	function mekInputholder(params) {
 		const dftdata = {
@@ -911,12 +959,6 @@ var confirm_toggler = undefined;
 		`;
 
 		return outht;
-	}
-	function mekIcon(iconcode = "fas fa-question",classes="",props=""){
-		return `<i class="${iconcode} ${classes}" ${props}></i>`;
-	}
-	function mekDiv(contents = "",classes="",props=""){
-		return `<div class="${classes}" ${props}>${contents}</div>`;
 	}
 	function mekModal(d){
 		alert_silent('making the modal');
@@ -1403,7 +1445,7 @@ var confirm_toggler = undefined;
 			}, fbk_delay)
 		}
 
-		function fbk_hide_likebox() {
+		function fbk_hide_likebox(no_ovr = true) {
 			const last_step = () => {
 				ui_fbk.animate([...slidein].reverse(), timing);
 
@@ -1412,17 +1454,15 @@ var confirm_toggler = undefined;
 				}, timing.duration + 20);
 			}
 
-			const ban_like_box = () => {
-				localStorage.setItem(fbk_hide_pref, "true");
-				last_step();
-				alert_info('hiding forever');
-			}
-
-			if(fbk_info == undefined){
+			if(fbk_info == undefined && no_ovr){
 				confirmAction('Dont show again','do you want the react panel to never show again?',() => {
-					ban_like_box();
+					fbk_ban_like_box();
+					// last_step();
+				},false,() => {
+					// last_step();
 				});
 			}
+
 			last_step();
 		}
 		function fbk_like_project(el) {
@@ -1458,4 +1498,47 @@ var confirm_toggler = undefined;
 		const fbk_save_react = (t) => {
 			ui_fbk.classList.add('liked');
 			ui_fbk_verdict.innerHTML = `you ${t}d this, try again tomorrow`;
+		}
+		function fbk_ban_like_box(){
+			confirmAction('Dont show again','do you want the react panel to never show again?',() => {
+				localStorage.setItem(fbk_hide_pref, "true");
+				alert_info('hiding forever');
+				fbk_hide_likebox(false);
+			});
+		}
+		function fbk_leave_comment(el) {
+			const send_comment = (dta) =>{
+				dta.app_alias = fbk_app_alias;
+
+				window[fetch_bypass]('./op/add_comment',dta,'POST').then(d => {
+					responseHandler(d,finalizer,d);
+				}).catch(err => {
+					alert_silent(err.message);
+				})
+			}
+
+			const finalizer = (d) => {
+				if(d == undefined){
+					d = {message: "invalid response"};
+				}
+
+				alert_info(d.message);
+			}
+
+			let inputs = [
+				{
+					field: "alias",
+					label: "leave a nickname",
+					typ: "text"
+				},
+				{
+					field: "comment",
+					label: "your comment",
+					required: true,
+					typ: "textarea"
+				}
+			];
+
+			alert_info("registering comment");
+			get_input("Leave a comment",inputs,send_comment);
 		}
