@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
 
 class ViewController extends Controller{
     public $viewmap = [
@@ -42,6 +43,10 @@ class ViewController extends Controller{
         }
 
         $view = $this->viewmap[$p];
-        return view($view);
+        if(View::exists($view)){
+            return view($view);
+        }
+
+        return $this->showerror($req,'Interface not found');
     }
 }

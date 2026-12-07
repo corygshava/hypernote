@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Posts;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class PostController extends Controller {
@@ -345,6 +346,7 @@ class PostController extends Controller {
                 'body' => $passed['post_body'],
                 'tags' => $tags,
                 'doctype' => $passed['doctype'],
+				'edited_at' => Carbon::now()
             ];
 
             if($meth == 'edit'){

@@ -31,6 +31,7 @@ class User extends Authenticatable
 		'last_login_at',
 		'followers_count',
 		'notes_count',
+		'edited_at',
     ];
 
     /**

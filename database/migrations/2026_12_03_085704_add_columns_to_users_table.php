@@ -12,6 +12,7 @@ return new class extends Migration
 		'last_login_at',			// last login date
 		'followers_count',			// kinda obvious
 		'notes_count',				// also obvious
+		'edited_at',
 	];
 
     /**
@@ -27,6 +28,7 @@ return new class extends Migration
             $table->dateTime($cols[2])->nullable();
             $table->integer($cols[3])->default(0);
             $table->integer($cols[4])->default(0);
+            $table->dateTime($cols[5])->nullable();
         });
     }
 

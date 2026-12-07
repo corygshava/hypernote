@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\TimeRangeScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Posts extends Model {
     use TimeRangeScope;
@@ -18,9 +19,11 @@ class Posts extends Model {
         'likes_count',
         'dislikes_count',
         'comments_count',
+        'views_count',
         'is_shadowed',
         'tags',
         'doctype',
+        'edited_at',
     ];
 
     protected $casts = [
@@ -47,5 +50,12 @@ class Posts extends Model {
 
 	public function creator(): BelongsTo {
 		return $this->myUser();
+	}
+
+	public function mylikes() : BelongsToMany {
+		return $this->belongsToMany(User::class, 'likes','post_id','user_id');
+	}
+	public function myviews() : BelongsToMany {
+		return $this->belongsToMany(User::class, 'views','post_id','user_id');
 	}
 }
