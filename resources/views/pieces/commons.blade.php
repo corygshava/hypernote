@@ -286,7 +286,7 @@
 	</div>
 
 	<!-- the mobile menu -->
-	<div class="thecontrols flow gap-tn right spacy-sm slide-l" data-role="applet_controls" data-visibledata="1,0,0" style="z-index: 24">
+	<div class="thecontrols w3-hide flow gap-tn right spacy-sm slide-l" data-role="applet_controls" data-visibledata="1,0,0" style="z-index: 24">
 		<button class="btn circle_btn lg themegrad" data-runme="add_new_note"><i class="fa fa-plus"></i></button>
 	</div>
 
@@ -329,9 +329,12 @@
 	</script>
 
 <!--
-{{-- @auth --}}
 -->
 	<script>
+		// @auth
+		document.querySelector('[data-role="applet_controls"]').classList.remove('w3-hide');
+		// @endauth
+
 		window['note_uis'] = {};
 		window['add_note_serial'] = mekRandomString(3);
 		window['init_note_uis'] = () => {

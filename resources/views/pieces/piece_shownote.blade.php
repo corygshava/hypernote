@@ -3,9 +3,10 @@
 	window['d_config'] = {};
 	window['noteData'] = {};
 	window['last_note_text'] = 'nothing yet';
+	window['is_local_feed'] = false;
 
-	// Helper to escape HTML to prevent XSS in text/code modes
 	function escapeHtml(text) {
+		// Helper to escape HTML to prevent XSS in text/code modes
 		const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
 		return text.replace(/[&<>"']/g, m => map[m]);
 	}
@@ -85,52 +86,55 @@
 		$('#noteModal').modal('show');
 	}
 
-	// Robust Copy to Clipboard function
-	function copy_last_note(text, btn) {
-		if (navigator.clipboard && window.isSecureContext) {
-			navigator.clipboard.writeText(text).then(() => showCopySuccess(btn));
-		} else {
-			// Fallback for older browsers or non-secure contexts (HTTP)
-			try {
-				const textArea = document.createElement("textarea");
-				textArea.value = text;
-				textArea.style.position = "fixed";
-				textArea.style.left = "-9999px";
-				document.body.appendChild(textArea);
-				textArea.select();
+	// utils
+		function copy_last_note(text, btn) {
+			// Robust Copy to Clipboard function since copytext is buggy now
+			if (navigator.clipboard && window.isSecureContext) {
+				navigator.clipboard.writeText(text).then(() => {
+					if(btn) showCopySuccess(btn);
+				});
+			} else {
+				// Fallback for older browsers or non-secure contexts (HTTP)
+				try {
+					const textArea = document.createElement("textarea");
+					textArea.value = text;
+					textArea.style.position = "fixed";
+					textArea.style.left = "-9999px";
+					document.body.appendChild(textArea);
+					textArea.select();
 
-				document.execCommand('copy');
-				showCopySuccess(btn);
-			} catch (err) {
-				console.error('Failed to copy text', err);
+					document.execCommand('copy');
+					if(btn) showCopySuccess(btn);
+				} catch (err) {
+					console.error('Failed to copy text', err);
+				}
+
+				document.body.removeChild(textArea);
 			}
-
-			document.body.removeChild(textArea);
 		}
-	}
 
-	function showCopySuccess(btn) {
-		const originalHTML = btn.innerHTML;
-		btn.classList.add('text-success')
-		btn.innerHTML = '<i class="fas fa-check text-success"></i> Copied!';
-		btn.classList.add('border-success');
+		function showCopySuccess(btn) {
+			const originalHTML = btn.innerHTML;
+			btn.classList.add('text-success')
+			btn.innerHTML = '<i class="fas fa-check text-success"></i> Copied!';
+			btn.classList.add('border-success');
 
-		setTimeout(() => {
-			btn.innerHTML = originalHTML;
-			btn.classList.remove('border-success');
-			btn.classList.remove('text-success');
-		}, 2000);
-	}
+			setTimeout(() => {
+				btn.innerHTML = originalHTML;
+				btn.classList.remove('border-success');
+				btn.classList.remove('text-success');
+			}, 2000);
+		}
 
-	function genprofileimg(user) {
-		let cur_user = user;
-		let u_initials = user.name.split(" ").map(t => {return t.split("")[0];}).join("");
-		let u_img = user.profile_image == undefined ?
-				`https://ui-avatars.com/api/?name=${u_initials.split('').join('+')}&color=FFFFFF&background=${getRandomColor(false,true).toUpperCase().substr(1)}`
-		 : (cur_user.profile_processed ? cur_user.profile_image : `./media/profiles/${cur_user.profile_image}`);
+		function genprofileimg(user) {
+			let cur_user = user;
+			let u_initials = user.name.split(" ").map(t => {return t.split("")[0];}).join("");
+			let u_img = user.profile_image == undefined ?
+					`https://ui-avatars.com/api/?name=${u_initials.split('').join('+')}&color=FFFFFF&background=${getRandomColor(false,true).toUpperCase().substr(1)}`
+			: (cur_user.profile_processed ? cur_user.profile_image : `./media/profiles/${cur_user.profile_image}`);
 
-		return u_img;
-	}
+			return u_img;
+		}
 
 	// note card ops
 		window['note_click'] = (e,el) => {
@@ -144,8 +148,10 @@
 				return;
 			}
 
+			let thenote = last_fetched_notes[Number(el.dataset.myid)];
+			register_view(Number(el.dataset.myid));
+			openNoteModal(thenote);
 			alert_info('showing note');
-			openNoteModal(last_fetched_notes[Number(el.dataset.myid)]);
 		}
 		window['render_note'] = (dta,showtyp = 'public') => {
 			alert_info('rendering data');
@@ -168,54 +174,56 @@
 			f_notes.forEach((d,n) => {
 				let t_ht;
 				/*
-				t_ht = `
-					<div class="social-card">
-						<div class="card-user-header">
-							<div class="user-info-group">
-								<img src="https://i.pravatar.cc/150?u=sarah" alt="Sarah Jenkins" class="user-avatar">
-								<div class="user-details">
-									<h4>Sarah Jenkins <i class="fas fa-check-circle verified-badge"></i></h4>
-									<div class="user-stats">
-										<span>142</span> notes • @sarahj_dev
+					t_ht = `
+						<div class="social-card">
+							<div class="card-user-header">
+								<div class="user-info-group">
+									<img src="https://i.pravatar.cc/150?u=sarah" alt="Sarah Jenkins" class="user-avatar">
+									<div class="user-details">
+										<h4>Sarah Jenkins <i class="fas fa-check-circle verified-badge"></i></h4>
+										<div class="user-stats">
+											<span>142</span> notes • @sarahj_dev
+										</div>
+									</div>
+								</div>
+								<div class="card-actions">
+									<button class="btn-sm btn-view-profile">View Profile</button>
+									<button class="btn-sm btn-follow" onclick="toggleFollow(this)">Follow</button>
+								</div>
+							</div>
+
+							<div class="note-content-area">
+								<span class="note-category">Design Systems</span>
+								<h3 class="note-heading">The Psychology of Dark Mode</h3>
+								<p class="note-body">Dark mode isn't just about saving battery life. It's about reducing eye strain in low-light environments and creating a sense of depth. When designing for dark interfaces, remember that pure black (#000000) can cause smearing on OLED screens. Aim for dark grays like #121212.</p>
+							</div>
+
+							<div class="card-footer">
+								<div class="timestamp">
+									<i class="far fa-clock"></i> 2 hours ago
+								</div>
+								<div class="interaction-stats">
+									<div class="stat-item" onclick="toggleLike(this)">
+										<i class="far fa-heart"></i> <span>245</span>
+									</div>
+									<div class="stat-item">
+										<i class="far fa-comment"></i> <span>12</span>
+									</div>
+									<div class="stat-item">
+										<i class="fas fa-share-nodes"></i>
 									</div>
 								</div>
 							</div>
-							<div class="card-actions">
-								<button class="btn-sm btn-view-profile">View Profile</button>
-								<button class="btn-sm btn-follow" onclick="toggleFollow(this)">Follow</button>
-							</div>
 						</div>
-
-						<div class="note-content-area">
-							<span class="note-category">Design Systems</span>
-							<h3 class="note-heading">The Psychology of Dark Mode</h3>
-							<p class="note-body">Dark mode isn't just about saving battery life. It's about reducing eye strain in low-light environments and creating a sense of depth. When designing for dark interfaces, remember that pure black (#000000) can cause smearing on OLED screens. Aim for dark grays like #121212.</p>
-						</div>
-
-						<div class="card-footer">
-							<div class="timestamp">
-								<i class="far fa-clock"></i> 2 hours ago
-							</div>
-							<div class="interaction-stats">
-								<div class="stat-item" onclick="toggleLike(this)">
-									<i class="far fa-heart"></i> <span>245</span>
-								</div>
-								<div class="stat-item">
-									<i class="far fa-comment"></i> <span>12</span>
-								</div>
-								<div class="stat-item">
-									<i class="fas fa-share-nodes"></i>
-								</div>
-							</div>
-						</div>
-					</div>
-				`;
+					`;
 				*/
 
 				b_text = d.body.length > 100 ? d.body.substr(0,100) + '...' : d.body;
 
 				let mystate = privacy_state_atlas[d.privacy_state];
 				let creator = d.creator;
+				let views = d.views_count == null || d.views_count == undefined ? 0 : d.views_count;
+
 				let headers = {
 					'mine' : `<b class="privacy_state_btn t_${d.privacy_state}">${mekIcon(iconAtlas[mystate])} ${mystate}</b>`,
 					'public' : creator == undefined ? '' : `
@@ -277,13 +285,16 @@
 								<i class="far fa-clock"></i> ${formatDate0(d.created_at)}
 							</div>
 							<div class="interaction-stats">
-								<div class="stat-item" onclick="toggleLike(this)">
+								<div class="stat-item w3-hide_" onclick="toggleLike(this)">
+									<i class="far fa-eye"></i> <span>${views}</span>
+								</div>
+								<div class="stat-item w3-hide" onclick="toggleLike(this)">
 									<i class="far fa-heart"></i> <span>${d.likes_count}</span>
 								</div>
-								<div class="stat-item">
+								<div class="stat-item w3-hide">
 									<i class="far fa-comment"></i> <span>${d.comments_count}</span>
 								</div>
-								<div class="stat-item">
+								<div class="stat-item w3-hide">
 									<i class="fas fa-share"></i>
 								</div>
 							</div>
@@ -295,5 +306,42 @@
 			});
 
 			display_ui.innerHTML = outht;
+		}
+		window['register_view'] = (n) => {
+			if(n >= last_fetched_notes.length || n < 0){
+				return;
+			}
+			if(is_local_feed){
+				return;
+			}
+
+			let note = last_fetched_notes[n];
+
+			const send_msg = () => {
+				pld = {};
+				pld.post_id = note.id;
+
+				if(cur_user != undefined){
+					pld.user_id = cur_user.id;
+				}
+
+				window[fetch_bypass](routeAtlas['add_view'],pld,'POST').then((dta) => {
+					responseHandler(dta, confirm_reciept, dta);
+					// last_fetched_notes[n].view_registered = true;
+					note.view_registered = true;
+				})
+				.catch((err) => {
+					console.error(err);
+				})
+			}
+
+			const confirm_reciept = (d) => {
+				// should return a note which can be swapped back into the notes registry
+				alert_silent('view registered');
+			}
+
+			if(note.view_registered == false || note.view_registered == undefined){
+				send_msg();
+			}
 		}
 </script>

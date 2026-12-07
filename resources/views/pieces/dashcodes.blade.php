@@ -54,6 +54,7 @@
 
 		// operations
 		add_edit_note: './op/add_edit_note',
+		add_view : './op/add_view',
 
 		// api actions
 		api_login: './api/auth/login',
@@ -119,9 +120,9 @@
 					lform = document.querySelector('[data-submitme="#logoutform"]');
 					if(lform != undefined){
 						lform.click();
-					} else {
-						location.assign('./login');
 					}
+
+					location.assign('./login');
 				}, 3000);
 			}
 

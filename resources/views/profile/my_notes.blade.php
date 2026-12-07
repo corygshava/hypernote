@@ -77,6 +77,8 @@
 	window['loadMyNotes'] = () => {
 		// notes_container.querySelector('[data-role="notes_display"]').innerHTML = mekStandin(mekDiv(`loading your notes<div class="loader_2"></div>`,'flow center overflow gap-md'));
 
+		window['is_local_feed'] = true;
+
 		d_config = {
 			name: 'user notes',
 			entity_name: 'user notes',

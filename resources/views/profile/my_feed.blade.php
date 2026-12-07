@@ -70,6 +70,7 @@
 		let notesarea = document.querySelector('#thanotes [data-role="notes_display"]');
 
 		notesarea.innerHTML = mekStandin(mekDiv(`loading your notes<div class="loader_2"></div>`,'flow center overflow gap-md'));
+		window['is_local_feed'] = false;
 
 		d_config = {
 			name: 'user notes',
