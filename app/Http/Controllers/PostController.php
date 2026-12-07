@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Posts;
 use App\Models\User;
+use App\Models\views;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -102,6 +103,7 @@ class PostController extends Controller {
 			$sortBy = $sortBy == null || $sortBy == '' ? 'created_at' : $sortBy;
 
 			$records = $records
+				// ->with(['creator' => fn($q) => $q->withCount('mynotes')])
 				->orderBy($sortBy, $sortDirection)
 				->paginate($perPage);
 
@@ -383,6 +385,86 @@ class PostController extends Controller {
 
 			$out = $note;
 			// $reslt = false;
+
+			$res['result'] = $reslt;
+			$res['sendme'] = $out;
+			$res['message'] = $msg;
+		}
+
+		if(!self::$showlogs){
+			if(array_key_exists('runlog',$res)){
+				unset($res['runlog']);
+			}
+		}
+
+		return response()->json($res);
+	}
+
+	public function add_view(Request $req){
+		$res = $this->dftres;
+		$alldata = $req->all();
+		$msg = "didnt even get to start";
+		$out = null;
+		$reslt = false;
+
+		// /*
+		$passed = $req->validate([
+				'post_id' => ['required'],
+				'user_id' => ['sometimes']
+			]
+		);
+		// */
+
+		// utils
+			$update_runlog = function($wot) use (&$res){
+				$res['runlog'][] = $wot;
+			};
+			$update_msg = function($wot,$logit = true) use (&$msg,&$update_runlog){
+				$msg = $wot;
+				if($logit){
+					$update_runlog($wot);
+				}
+			};
+			$_msg = function($w,$l = true) use (&$update_msg){
+				$update_msg($w,$l);
+			};
+			$_rlg = function($w) use (&$update_runlog){
+				$update_runlog($w);
+			};
+
+		// ops begin
+		if($this->ili() || true){
+			$res['success'] = true;
+
+			$pid = $passed['post_id'];
+			$uid = isset($passed['user_id']) ? $passed['user_id'] : null;
+			$mypost = Posts::query()
+				->where('id',$pid)
+				->where('privacy_state','<>',2)		// not private
+				->where('privacy_state','<>',5)		// not shadowed
+				->with(['creator' => fn($q) => $q->withCount('mynotes')])
+				->first()
+			;
+
+			if($mypost == null){
+				$_msg('invalid post passed');
+			} else {
+				$_msg('post found');
+				$out = $mypost;
+
+				$newrec = [
+					"user_id" => $uid,
+					"post_id" => $pid,
+				];
+				views::create($newrec);
+
+				$mypost->views_count = $mypost->views_count + 1;
+				$mypost->update();
+				$mypost->refresh();
+
+				$reslt = true;
+				$_msg('view registered');
+			}
 
 			$res['result'] = $reslt;
 			$res['sendme'] = $out;

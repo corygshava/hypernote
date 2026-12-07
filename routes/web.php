@@ -30,6 +30,7 @@ Route::prefix('/data')->group(function () {
 
 Route::prefix('/op')->group(function (){
     Route::post('/add_edit_note',[PostController::class, 'add_edit_note']);
+    Route::post('/add_view',[PostController::class, 'add_view']);
 });
 
 Route::prefix('/data/stats')->group(function () {
