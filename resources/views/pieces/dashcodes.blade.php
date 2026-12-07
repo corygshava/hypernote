@@ -35,9 +35,9 @@
 	const _enc = {
 		// o: 13,
 		// s: 'hypnte_app',
-	    "o": 21,
-	    "s": "JaGGasax{",
-	    "c": 7
+		"o": 21,
+		"s": "JaGGasax{",
+		"c": 7
 	}
 	const crumbDepth = 4;
 
@@ -51,6 +51,8 @@
 
 		// data getters
 		get_my_notes: './data/my_notes',
+		get_public_notes: './data/public_notes',
+		get_anony_notes: './data/anonymous_notes',
 
 		// operations
 		add_edit_note: './op/add_edit_note',

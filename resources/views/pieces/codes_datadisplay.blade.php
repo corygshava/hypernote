@@ -284,9 +284,14 @@
 					}
 
 					let outht = mekDiv(mekBold(config.entity_name,'h4'),'spacy-sm');
-					let refreshbtn = mekButton({caption: " ",btype: 'trans',icon: "fas fa-sync-alt",_props: `onclick="refreshData_2('${this.serial}')"`});
+					let refreshbtn = mekButton({
+						caption: `<small data-visibledata="1,0,0">refresh</small>`,
+						btype: 'trans',
+						icon: "fas fa-sync-alt",
+						_props: `onclick="refreshData_2('${this.serial}')"`
+					});
 					let filtersbtn = config.ui_sortContainer != undefined ? mekButton({
-							caption: " ",
+							caption: `<small data-visibledata="1,0,0">filter</small>`,
 							btype: 'trans',
 							icon: "fas fa-filter",
 							_props: `data-toggle="collapse" data-target='${config.ui_sortContainer}'`
@@ -613,7 +618,7 @@
 					}
 
 					this.currentPage = 1;
-					alert_info("loading stuff");
+					// alert_info("loading stuff");
 					this.loadData();
 					alert_info("sorting by: " + title);
 				}

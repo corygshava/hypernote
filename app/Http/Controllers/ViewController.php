@@ -9,6 +9,7 @@ class ViewController extends Controller{
     public $viewmap = [
         'my_notes' => 'profile.my_notes',
         'my_feed' => 'profile.my_feed',
+		'my_anonynotes' => 'profile.my_anonynotes'
     ];
 
     function welcome(Request $req) {

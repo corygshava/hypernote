@@ -27,6 +27,8 @@
 
 	<link rel="stylesheet" href="_loc_assets/css/styles.css">
 
+	<link rel="shortcut icon" href="./favicon.webp" type="image/webp">
+
 	<link rel="stylesheet" type="text/css" href="./cbl/_assets/css/inter_slop.css">
 	<!-- <link rel="stylesheet" type="text/css" href="./cbl/_assets/css/kimi_slop.css"> -->
 

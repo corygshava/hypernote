@@ -26,6 +26,7 @@ Route::prefix('/ui')->group(function () {
 Route::prefix('/data')->group(function () {
     Route::get('/my_notes',[PostController::class, 'get_my_notes']);
     Route::get('/public_notes',[PostController::class, 'get_public_notes']);
+    Route::get('/anonymous_notes',[PostController::class, 'get_anonymous_notes']);
 });
 
 Route::prefix('/op')->group(function (){

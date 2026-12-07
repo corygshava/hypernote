@@ -336,6 +336,13 @@
 			}
 
 			const confirm_reciept = (d) => {
+				note = {
+					...note,
+					...d.sendme,
+				};
+
+				openNoteModal(note);
+
 				// should return a note which can be swapped back into the notes registry
 				alert_silent('view registered');
 			}
